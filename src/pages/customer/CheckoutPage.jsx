@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBakery } from '../../context/BakeryContext';
 import StatusBadge from '../../components/common/StatusBadge';
-import { MapPin, Calendar, Clock, CreditCard, ShieldCheck, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import PaymentGatewayModal from '../../components/customer/PaymentGatewayModal';
+import { MapPin, Calendar, Clock, CreditCard, ShieldCheck, ArrowRight, AlertCircle, CheckCircle2, Lock } from 'lucide-react';
 
 const CheckoutPage = () => {
   const {
@@ -41,10 +42,9 @@ const CheckoutPage = () => {
   const [customerPhone, setCustomerPhone] = useState(userProfile.mobile);
   const [customerEmail, setCustomerEmail] = useState(userProfile.email);
 
-  // Payment State
-  const [paymentMethod, setPaymentMethod] = useState('UPI'); // UPI | CREDIT_CARD | DEBIT_CARD | NET_BANKING | WALLET
-  const [upiId, setUpiId] = useState('rahul@upi');
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8892');
+  // Payment Gateway Modal State
+  const [isGatewayOpen, setIsGatewayOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -74,7 +74,7 @@ const CheckoutPage = () => {
   const tax = getTax();
   const total = getTotal(orderType);
 
-  const handlePlaceOrder = (e) => {
+  const handleOpenGateway = (e) => {
     e.preventDefault();
 
     if (!customerName || !customerPhone || !customerEmail) {
@@ -89,36 +89,40 @@ const CheckoutPage = () => {
       }
     }
 
-    setIsProcessing(true);
     setErrorMessage('');
+    setIsGatewayOpen(true);
+  };
 
-    // Simulate payment processing delay
-    setTimeout(() => {
-      let finalAddress = null;
-      if (orderType === 'DELIVERY') {
-        if (selectedAddressId === 'new') {
-          finalAddress = customAddress;
-        } else {
-          finalAddress = userProfile.savedAddresses.find((a) => a.id === selectedAddressId);
-        }
+  const handlePaymentSuccess = (paymentDetails) => {
+    setIsGatewayOpen(false);
+    setIsProcessing(true);
+
+    let finalAddress = null;
+    if (orderType === 'DELIVERY') {
+      if (selectedAddressId === 'new') {
+        finalAddress = customAddress;
+      } else {
+        finalAddress = userProfile.savedAddresses.find((a) => a.id === selectedAddressId);
       }
+    }
 
-      const createdOrder = placeOrder({
-        orderType,
-        deliveryAddress: finalAddress,
-        deliveryDate,
-        deliveryTimeSlot,
-        occasion,
-        specialRequest,
-        customerName,
-        customerPhone,
-        customerEmail,
-        paymentMethod
-      });
+    const createdOrder = placeOrder({
+      orderType,
+      deliveryAddress: finalAddress,
+      deliveryDate,
+      deliveryTimeSlot,
+      occasion,
+      specialRequest,
+      customerName,
+      customerPhone,
+      customerEmail,
+      paymentMethod: paymentDetails.paymentMethod,
+      transactionId: paymentDetails.transactionId,
+      gateway: paymentDetails.gateway
+    });
 
-      setIsProcessing(false);
-      navigate(`/order-confirmation/${createdOrder.id}`);
-    }, 1500);
+    setIsProcessing(false);
+    navigate(`/order-confirmation/${createdOrder.id}`);
   };
 
   if (cart.length === 0) {
@@ -148,7 +152,7 @@ const CheckoutPage = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '32px' }} className="checkout-grid">
         
         {/* Left Column: Flow Steps */}
-        <form onSubmit={handlePlaceOrder} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <form onSubmit={handleOpenGateway} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           
           {/* STEP 1: ORDER TYPE */}
           <div style={{ backgroundColor: '#FFFDF9', padding: '24px', borderRadius: '16px', border: '1px solid #F3E8DC' }}>
@@ -414,64 +418,54 @@ const CheckoutPage = () => {
             </div>
           </div>
 
-          {/* STEP 5: PAYMENT GATEWAY SIMULATION */}
+          {/* STEP 5: INTEGRATED PAYMENT GATEWAY */}
           <div style={{ backgroundColor: '#FFFDF9', padding: '24px', borderRadius: '16px', border: '1px solid #F3E8DC' }}>
-            <h3 style={{ margin: '0 0 16px 0', fontFamily: 'serif', fontSize: '1.2rem', color: '#2D1B18' }}>
-              5. SELECT PAYMENT METHOD
-            </h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontFamily: 'serif', fontSize: '1.2rem', color: '#2D1B18' }}>
+                5. SECURE PAYMENT GATEWAY
+              </h3>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#E8F5E9', color: '#2E7D32', padding: '3px 8px', borderRadius: '10px', fontSize: '0.72rem', fontWeight: '700' }}>
+                <ShieldCheck size={13} /> 256-Bit SSL Encrypted
+              </span>
+            </div>
+
+            <p style={{ margin: '0 0 16px 0', fontSize: '0.84rem', color: '#73615D' }}>
+              Choose your preferred payment method. The interactive Razorpay & UPI gateway will launch with instant verification and transaction receipts.
+            </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '10px', marginBottom: '16px' }}>
               {[
-                { id: 'UPI', label: '📱 UPI (GPay/PhonePe)' },
-                { id: 'CREDIT_CARD', label: '💳 Credit Card' },
-                { id: 'DEBIT_CARD', label: '💳 Debit Card' },
+                { id: 'UPI', label: '📱 UPI / QR Code' },
+                { id: 'CREDIT_CARD', label: '💳 Credit / Debit Card' },
                 { id: 'NET_BANKING', label: '🏦 Net Banking' },
-                { id: 'WALLET', label: '👛 Wallet' }
+                { id: 'WALLET', label: '👛 Digital Wallets' },
+                { id: 'COD', label: '🚚 Pay on Delivery' }
               ].map((pm) => (
-                <button
+                <div
                   key={pm.id}
-                  type="button"
-                  onClick={() => setPaymentMethod(pm.id)}
                   style={{
-                    padding: '12px 8px',
-                    borderRadius: '8px',
-                    border: paymentMethod === pm.id ? '2px solid #C85A32' : '1px solid #D1C7BD',
-                    backgroundColor: paymentMethod === pm.id ? '#FFF5F2' : '#FFF',
-                    color: paymentMethod === pm.id ? '#C85A32' : '#2D1B18',
+                    padding: '12px 10px',
+                    borderRadius: '10px',
+                    border: '1px solid #EAE1D7',
+                    backgroundColor: '#FAF6F0',
+                    color: '#2D1B18',
                     fontWeight: '700',
-                    fontSize: '0.82rem',
-                    cursor: 'pointer'
+                    fontSize: '0.8rem',
+                    textAlign: 'center',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
                   }}
                 >
                   {pm.label}
-                </button>
+                </div>
               ))}
             </div>
 
-            {/* Payment Input Demo Simulation */}
-            {paymentMethod === 'UPI' && (
-              <div style={{ backgroundColor: '#FAF6F0', padding: '14px', borderRadius: '8px' }}>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '700', marginBottom: '4px' }}>ENTER VPA / UPI ID:</label>
-                <input
-                  type="text"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #D1C7BD', boxSizing: 'border-box' }}
-                />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: '#F5EFE6', borderRadius: '10px', fontSize: '0.78rem', color: '#574643' }}>
+              <ShieldCheck size={20} color="#2E7D32" style={{ flexShrink: 0 }} />
+              <div>
+                <strong>PCI-DSS Compliant Gateway:</strong> Supports Google Pay, PhonePe, Paytm, Visa, MasterCard, RuPay, Netbanking & Wallets.
               </div>
-            )}
-
-            {(paymentMethod === 'CREDIT_CARD' || paymentMethod === 'DEBIT_CARD') && (
-              <div style={{ backgroundColor: '#FAF6F0', padding: '14px', borderRadius: '8px', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px' }}>
-                <input type="text" placeholder="Card Number" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} style={{ padding: '10px', borderRadius: '6px', border: '1px solid #D1C7BD' }} />
-                <input type="text" placeholder="MM/YY" defaultValue="11/28" style={{ padding: '10px', borderRadius: '6px', border: '1px solid #D1C7BD' }} />
-                <input type="password" placeholder="CVV" defaultValue="•••" style={{ padding: '10px', borderRadius: '6px', border: '1px solid #D1C7BD' }} />
-              </div>
-            )}
-
-            <p style={{ fontSize: '0.78rem', color: '#786C68', marginTop: '12px' }}>
-              🔒 Simulated Secure Payment Sandbox for Sweet Crust Bakery frontend demo. No actual card charge occurs.
-            </p>
+            </div>
           </div>
 
           <button
@@ -485,16 +479,19 @@ const CheckoutPage = () => {
               borderRadius: '14px',
               padding: '16px',
               fontWeight: '800',
-              fontSize: '1.1rem',
+              fontSize: '1.08rem',
               cursor: isProcessing ? 'wait' : 'pointer',
               boxShadow: '0 6px 18px rgba(200, 90, 50, 0.4)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '10px'
+              gap: '10px',
+              transition: 'transform 0.15s ease'
             }}
           >
-            {isProcessing ? 'Simulating Payment...' : `PAY & PLACE ORDER — ₹${total}`}
+            <Lock size={18} />
+            <span>{isProcessing ? 'Processing Order...' : `PROCEED TO PAYMENT GATEWAY — ₹${total}`}</span>
+            <ArrowRight size={18} />
           </button>
 
         </form>
@@ -556,6 +553,19 @@ const CheckoutPage = () => {
         </div>
 
       </div>
+
+      {/* Interactive Payment Gateway Modal */}
+      <PaymentGatewayModal
+        isOpen={isGatewayOpen}
+        onClose={() => setIsGatewayOpen(false)}
+        amount={total}
+        orderDetails={{
+          id: `BAK-${Math.floor(10000 + Math.random() * 90000)}`,
+          orderType,
+          itemsCount: cart.length
+        }}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
     </div>
   );
 };

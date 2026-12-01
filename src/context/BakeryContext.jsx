@@ -79,6 +79,34 @@ export const BakeryProvider = ({ children }) => {
     ]
   });
 
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  const login = (userData) => {
+    setUserProfile((prev) => ({
+      ...prev,
+      ...userData,
+      name: userData.name || prev.name,
+      email: userData.email || prev.email,
+      mobile: userData.mobile || prev.mobile
+    }));
+    setIsAuthenticated(true);
+    return { success: true };
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+  };
+
+  const register = (userData) => {
+    setUserProfile((prev) => ({
+      ...prev,
+      ...userData,
+      rewardPoints: 100 // Welcome bonus 100 points!
+    }));
+    setIsAuthenticated(true);
+    return { success: true };
+  };
+
   const [favorites, setFavorites] = useState(['prod-1', 'prod-4', 'prod-8']);
 
   // Role Switcher
@@ -253,8 +281,9 @@ export const BakeryProvider = ({ children }) => {
       taxAmount: getTax(),
       totalAmount: getTotal(orderData.orderType),
       paymentMethod: orderData.paymentMethod || 'UPI',
+      paymentGateway: orderData.gateway || 'Sweet Crust Razorpay Gateway',
       paymentStatus: 'PAID',
-      transactionId: `TXN${Date.now().toString().slice(-8)}`,
+      transactionId: orderData.transactionId || `pay_SCB_${Date.now().toString().slice(-8)}`,
       status: 'CONFIRMED',
       stages: [
         { name: 'Order Confirmed', completed: true, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
@@ -445,6 +474,10 @@ export const BakeryProvider = ({ children }) => {
         submitSupportTicket,
         userProfile,
         setUserProfile,
+        isAuthenticated,
+        login,
+        logout,
+        register,
         favorites,
         toggleFavorite,
         addProduct,

@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 // Common Components
 import Navbar from "./components/common/Navbar.jsx";
+import Footer from "./components/common/Footer.jsx";
 import CartDrawer from "./components/customer/CartDrawer.jsx";
 
 // Customer pages
@@ -17,6 +18,7 @@ import FavoritesPage from "./pages/customer/FavoritesPage.jsx";
 import OffersPage from "./pages/customer/OffersPage.jsx";
 import SubscriptionPage from "./pages/customer/SubscriptionPage.jsx";
 import ProfilePage from "./pages/customer/ProfilePage.jsx";
+import LoginPage from "./pages/customer/LoginPage.jsx";
 
 // Staff pages
 import StaffDashboardPage from "./pages/staff/StaffDashboardPage.jsx";
@@ -64,6 +66,8 @@ function App() {
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/subscription" element={<SubscriptionPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<LoginPage />} />
 
             {/* Staff routes */}
             <Route path="/staff" element={<StaffDashboardPage />} />
@@ -87,6 +91,9 @@ function App() {
             <Route path="/admin/reviews" element={<ReviewsAdminPage />} />
           </Routes>
         </main>
+
+        {/* Global Footer */}
+        <Footer />
       </div>
     </Router>
   );

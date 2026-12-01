@@ -1,0 +1,13 @@
+{
+  "folders": [
+    {
+      "name": "🥐 Sweet Crust Bakery (React 19 + Vite)",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.fontSize": 13.5,
+    "workbench.iconTheme": "vs-seti"
+  }
+}

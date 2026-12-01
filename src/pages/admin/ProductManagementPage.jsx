@@ -111,7 +111,15 @@ const ProductManagementPage = () => {
             {products.map((prod) => (
               <tr key={prod.id} style={{ borderBottom: '1px solid #F3E8DC' }}>
                 <td style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <img src={prod.image} alt={prod.name} style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover' }} />
+                  <img
+                    src={prod.image}
+                    alt={prod.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=800&q=80';
+                    }}
+                    style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover' }}
+                  />
                   <div>
                     <strong style={{ color: '#2D1B18', display: 'block' }}>{prod.name}</strong>
                     <span style={{ fontSize: '0.78rem', color: '#786C68' }}>ID: {prod.id}</span>

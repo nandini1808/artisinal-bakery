@@ -123,6 +123,10 @@ const CartDrawer = ({ isOpen, onClose }) => {
                   <img
                     src={item.image}
                     alt={item.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=800&q=80';
+                    }}
                     style={{ width: '70px', height: '70px', borderRadius: '8px', objectFit: 'cover' }}
                   />
 

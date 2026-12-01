@@ -2,7 +2,7 @@ import React from 'react';
 import { useBakery } from '../../context/BakeryContext';
 import StatusBadge from '../common/StatusBadge';
 import RatingStars from '../common/RatingStars';
-import { Heart, Plus, Check } from 'lucide-react';
+import { Heart, Plus } from 'lucide-react';
 
 const ProductCard = ({ product, onSelect }) => {
   const { favorites, toggleFavorite, addToCart } = useBakery();
@@ -26,12 +26,11 @@ const ProductCard = ({ product, onSelect }) => {
     <div
       onClick={() => onSelect && onSelect(product)}
       style={{
-        backgroundColor: '#FFFDF9',
-        borderRadius: '16px',
-        border: '1px solid #F3E8DC',
+        backgroundColor: '#FFFFFF',
+        borderRadius: '12px',
+        border: '1px solid #EAE1D7',
         overflow: 'hidden',
-        boxShadow: '0 4px 14px rgba(45, 27, 24, 0.05)',
-        transition: 'transform 0.2s, box-shadow 0.2s',
+        boxShadow: '0 2px 8px rgba(35, 22, 20, 0.04)',
         cursor: 'pointer',
         display: 'flex',
         flexDirection: 'column',
@@ -40,16 +39,20 @@ const ProductCard = ({ product, onSelect }) => {
       className="product-card-hover"
     >
       {/* Product Image & Badges Overlay */}
-      <div style={{ position: 'relative', height: '200px', width: '100%', overflow: 'hidden', backgroundColor: '#F9F4EE' }}>
+      <div style={{ position: 'relative', height: '170px', width: '100%', overflow: 'hidden', backgroundColor: '#F8F3ED' }}>
         <img
           src={product.image}
           alt={product.name}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s' }}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=800&q=80';
+          }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease' }}
         />
         
         {/* Badges Container */}
-        <div style={{ position: 'absolute', top: '10px', left: '10px', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: 2 }}>
-          {product.badges && product.badges.map((badge, idx) => (
+        <div style={{ position: 'absolute', top: '8px', left: '8px', display: 'flex', flexDirection: 'column', gap: '3px', zIndex: 2 }}>
+          {product.badges && product.badges.slice(0, 2).map((badge, idx) => (
             <StatusBadge key={idx} type={badge} text={badge} />
           ))}
         </div>
@@ -62,50 +65,51 @@ const ProductCard = ({ product, onSelect }) => {
           }}
           style={{
             position: 'absolute',
-            top: '10px',
-            right: '10px',
-            backgroundColor: 'rgba(255, 255, 255, 0.85)',
+            top: '8px',
+            right: '8px',
+            backgroundColor: 'rgba(255, 255, 255, 0.9)',
             border: 'none',
             borderRadius: '50%',
-            width: '34px',
-            height: '34px',
+            width: '28px',
+            height: '28px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
-            zIndex: 2
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+            zIndex: 2,
+            transition: 'transform 0.15s'
           }}
           title={isFav ? 'Remove from favorites' : 'Add to favorites'}
         >
-          <Heart size={18} color={isFav ? '#C85A32' : '#786C68'} fill={isFav ? '#C85A32' : 'none'} />
+          <Heart size={14} color={isFav ? '#B84A24' : '#8A7A75'} fill={isFav ? '#B84A24' : 'none'} />
         </button>
       </div>
 
       {/* Product Card Body */}
-      <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
         <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <RatingStars rating={product.rating} size={14} />
-            <span style={{ fontSize: '0.78rem', color: '#786C68', fontWeight: '500' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+            <RatingStars rating={product.rating} size={12} />
+            <span style={{ fontSize: '0.72rem', color: '#8A7A75', fontWeight: '500' }}>
               ({product.reviewsCount})
             </span>
           </div>
 
-          <h3 style={{ margin: '0 0 6px 0', fontSize: '1.05rem', color: '#2D1B18', fontWeight: '700', fontFamily: 'serif' }}>
+          <h3 style={{ margin: '0 0 4px 0', fontSize: '0.94rem', color: '#231614', fontWeight: '700', fontFamily: 'var(--font-serif)', lineHeight: '1.25' }}>
             {product.name}
           </h3>
 
-          <p style={{ margin: '0 0 14px 0', fontSize: '0.82rem', color: '#786C68', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: '1.4' }}>
+          <p style={{ margin: '0 0 10px 0', fontSize: '0.76rem', color: '#73615D', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: '1.38' }}>
             {product.description}
           </p>
         </div>
 
         {/* Card Footer: Price & ADD Button */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px dashed #F3E8DC', paddingTop: '12px', marginTop: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px dashed #EAE1D7', paddingTop: '8px', marginTop: 'auto' }}>
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#786C68', display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Price</span>
-            <span style={{ fontSize: '1.2rem', fontWeight: '800', color: '#C85A32' }}>
+            <span style={{ fontSize: '0.68rem', color: '#8A7A75', display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Price</span>
+            <span style={{ fontSize: '1.05rem', fontWeight: '800', color: '#B84A24' }}>
               ₹{product.price}
             </span>
           </div>
@@ -113,22 +117,22 @@ const ProductCard = ({ product, onSelect }) => {
           <button
             onClick={handleQuickAdd}
             style={{
-              backgroundColor: '#C85A32',
+              backgroundColor: '#B84A24',
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: '20px',
-              padding: '8px 16px',
-              fontSize: '0.85rem',
+              borderRadius: '16px',
+              padding: '6px 12px',
+              fontSize: '0.78rem',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '4px',
-              boxShadow: '0 4px 10px rgba(200, 90, 50, 0.25)',
-              transition: 'background 0.2s'
+              gap: '3px',
+              boxShadow: '0 2px 6px rgba(184, 74, 36, 0.25)',
+              transition: 'background 0.15s ease'
             }}
           >
-            <Plus size={16} /> ADD
+            <Plus size={14} /> ADD
           </button>
         </div>
 

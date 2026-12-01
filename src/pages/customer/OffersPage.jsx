@@ -78,7 +78,15 @@ const OffersPage = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
         {combos.map((cb) => (
           <div key={cb.id} style={{ backgroundColor: '#FFFDF9', borderRadius: '16px', border: '1px solid #F3E8DC', padding: '20px', display: 'flex', gap: '16px' }}>
-            <img src={cb.image} alt={cb.name} style={{ width: '100px', height: '100px', borderRadius: '12px', objectFit: 'cover' }} />
+            <img
+              src={cb.image}
+              alt={cb.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=800&q=80';
+              }}
+              style={{ width: '100px', height: '100px', borderRadius: '12px', objectFit: 'cover' }}
+            />
             <div>
               <h3 style={{ margin: '0 0 4px 0', fontFamily: 'serif', fontSize: '1.1rem', color: '#2D1B18' }}>{cb.name}</h3>
               <p style={{ margin: '0 0 8px 0', fontSize: '0.82rem', color: '#786C68' }}>{cb.description}</p>
